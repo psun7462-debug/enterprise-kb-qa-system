@@ -2,13 +2,16 @@
   <div class="chat-page">
     <main class="chat-main">
       <div class="message-scroll">
-        <div class="welcome">
+        <div v-if="!hasMessages" class="welcome">
           <h1>你好，我是知识库助手</h1>
           <div class="kb-context">{{ currentKnowledgeBaseName }}</div>
         </div>
 
         <article v-for="messageItem in localMessages" :key="messageItem.id" :class="['message-item', messageItem.role]">
-          <div class="message-content">{{ messageItem.content }}</div>
+          <div v-if="messageItem.isThinking" class="thinking-indicator" aria-live="polite">
+            <span class="thinking-text">正在思考</span>
+          </div>
+          <div v-else class="message-content">{{ messageItem.content }}</div>
           <CitationList v-if="messageItem.citations?.length" :citations="messageItem.citations" />
         </article>
       </div>
@@ -69,10 +72,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { message } from 'ant-design-vue';
+import message from 'ant-design-vue/es/message';
 import { SendOutlined } from '@ant-design/icons-vue';
 import CitationList from '@/components/CitationList.vue';
-import { askQuestionApi, createChatSessionApi, getChatSessionApi, listChatSessionsApi } from '@/api/chat';
+import { askQuestionStreamApi, createChatSessionApi, getChatSessionApi, listChatSessionsApi } from '@/api/chat';
 import { getSuggestedQuestionsApi, listKnowledgeBasesApi } from '@/api/knowledgeBases';
 import type { ChatSession, Citation, KnowledgeBase, SuggestedQuestion } from '@/types';
 
@@ -81,6 +84,7 @@ interface LocalMessage {
   role: 'user' | 'assistant';
   content: string;
   citations?: Citation[];
+  isThinking?: boolean;
 }
 
 const route = useRoute();
@@ -93,6 +97,7 @@ const suggestedQuestions = ref<SuggestedQuestion[]>([]);
 const question = ref('');
 const asking = ref(false);
 const suggestionLoading = ref(false);
+const hasMessages = computed(() => localMessages.value.length > 0);
 
 const currentKnowledgeBaseName = computed(() => {
   const current = knowledgeBases.value.find((item) => item.id === selectedKnowledgeBaseId.value);
@@ -212,17 +217,32 @@ async function handleAsk() {
     const sessionId = await ensureSession(rawQuestion);
     question.value = '';
     localMessages.value.push({ id: `local-user-${Date.now()}`, role: 'user', content: rawQuestion });
-    const response = await askQuestionApi(sessionId, { question: rawQuestion });
+    const assistantMessage: LocalMessage = {
+      id: `local-assistant-${Date.now()}`,
+      role: 'assistant',
+      content: '',
+      isThinking: true
+    };
+    localMessages.value.push(assistantMessage);
+    const response = await askQuestionStreamApi(sessionId, { question: rawQuestion }, (token) => {
+      assistantMessage.isThinking = false;
+      assistantMessage.content += token;
+    });
     if (selectedKnowledgeBaseId.value) {
       localStorage.setItem(getSessionStorageKey(selectedKnowledgeBaseId.value), String(response.session_id));
     }
-    localMessages.value.push({
-      id: `local-assistant-${Date.now()}`,
-      role: 'assistant',
-      content: response.answer,
-      citations: response.citations
-    });
+    assistantMessage.isThinking = false;
+    assistantMessage.content = response.answer;
+    assistantMessage.citations = response.citations;
     await loadSessions();
+  } catch (error) {
+    const latestAssistant = [...localMessages.value].reverse().find((item) => item.role === 'assistant' && item.isThinking);
+    if (latestAssistant) {
+      latestAssistant.isThinking = false;
+      latestAssistant.content = '回答生成失败，请稍后重试。';
+    }
+    console.error(error);
+    message.error(error instanceof Error ? error.message : '回答生成失败');
   } finally {
     asking.value = false;
   }
@@ -325,6 +345,38 @@ async function handleAsk() {
   padding: 2px 0;
 }
 
+.thinking-indicator {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  color: #8b96a8;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.thinking-text {
+  background: linear-gradient(90deg, #9aa3af 0%, #20b486 42%, #9aa3af 78%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 500;
+  -webkit-text-fill-color: transparent;
+  animation: thinking-shimmer 1.65s ease-in-out infinite;
+}
+
+@keyframes thinking-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+
+  100% {
+    background-position: -120% 0;
+  }
+}
+
 .composer-wrap {
   position: fixed;
   right: 0;
@@ -346,12 +398,18 @@ async function handleAsk() {
   max-width: 780px;
   min-width: 0;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 10px;
   margin-bottom: 8px;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 0 6px 4px;
+  scrollbar-width: none;
+}
+
+.suggestion-strip::-webkit-scrollbar {
+  display: none;
 }
 
 .suggestion-refresh {
@@ -368,7 +426,7 @@ async function handleAsk() {
 }
 
 .suggestion-chip {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   max-width: min(320px, 100%);
   overflow: hidden;
   border: 1px solid transparent;

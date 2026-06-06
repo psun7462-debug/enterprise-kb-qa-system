@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -6,7 +7,7 @@ from app.core.deps import CurrentUser, DbSession
 from app.models.chat import ChatSession
 from app.schemas.chat import ChatAskRequest, ChatAskResponse, ChatSessionCreate, ChatSessionDetail, ChatSessionRead
 from app.services.knowledge_base_service import get_user_knowledge_base
-from app.services.rag_service import answer_question
+from app.services.rag_service import answer_question, stream_answer_question
 
 router = APIRouter()
 
@@ -60,8 +61,20 @@ def ask_question(session_id: int, payload: ChatAskRequest, current_user: Current
     session = db.scalar(select(ChatSession).where(ChatSession.id == session_id, ChatSession.user_id == current_user.id))
     if not session:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="问答会话不存在")
-    result = answer_question(db, session, current_user.id, payload.question, payload.top_k)
+    result = answer_question(db, session, current_user.id, payload.question, payload.top_k, payload.metadata_filter)
     return ChatAskResponse(session_id=session.id, **result)
+
+
+@router.post("/sessions/{session_id}/messages/stream")
+def stream_question(session_id: int, payload: ChatAskRequest, current_user: CurrentUser, db: DbSession) -> StreamingResponse:
+    session = db.scalar(select(ChatSession).where(ChatSession.id == session_id, ChatSession.user_id == current_user.id))
+    if not session:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="问答会话不存在")
+    return StreamingResponse(
+        stream_answer_question(db, session, current_user.id, payload.question, payload.top_k, payload.metadata_filter),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)

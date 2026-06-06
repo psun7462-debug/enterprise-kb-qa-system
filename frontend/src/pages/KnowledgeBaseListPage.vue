@@ -6,7 +6,7 @@
       </a-button>
     </div>
 
-    <div class="kb-list">
+    <div class="kb-list" :class="{ 'kb-list-empty': !kbStore.loading && kbStore.items.length === 0 }">
       <a-skeleton v-if="kbStore.loading" active />
       <a-empty v-else-if="kbStore.items.length === 0" description="暂无知识库" />
       <div v-else class="kb-grid">
@@ -51,10 +51,10 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import message from 'ant-design-vue/es/message';
 import { MessageOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons-vue';
 import { createKnowledgeBaseApi, deleteKnowledgeBaseApi, updateKnowledgeBaseApi } from '@/api/knowledgeBases';
-import { uploadDocumentApi } from '@/api/documents';
+import { listDocumentsApi, uploadDocumentApi } from '@/api/documents';
 import { useKbStore } from '@/stores/kb';
 import type { KnowledgeBase } from '@/types';
 
@@ -114,17 +114,31 @@ async function handleUpload(knowledgeBaseId: number, options: any) {
   uploadingKnowledgeBaseId.value = knowledgeBaseId;
   try {
     const document = await uploadDocumentApi(knowledgeBaseId, file);
-    if (document.status === 'success') {
-      message.success('文档已上传并完成向量化');
-    } else {
-      message.warning(document.error_message || '文档处理失败');
-    }
+    message.info('文档已上传，正在后台解析和向量化');
     options.onSuccess?.(document);
+    pollDocumentStatus(knowledgeBaseId, document.id);
   } catch (error) {
     options.onError?.(error);
   } finally {
     uploadingKnowledgeBaseId.value = null;
   }
+}
+
+function pollDocumentStatus(knowledgeBaseId: number, documentId: number, attempts = 20) {
+  if (attempts <= 0) return;
+  window.setTimeout(async () => {
+    const documents = await listDocumentsApi(knowledgeBaseId);
+    const document = documents.find((item) => item.id === documentId);
+    if (!document || document.status === 'processing') {
+      pollDocumentStatus(knowledgeBaseId, documentId, attempts - 1);
+      return;
+    }
+    if (document.status === 'success') {
+      message.success('文档解析和向量化完成');
+    } else {
+      message.warning(document.error_message || '文档处理失败');
+    }
+  }, 1500);
 }
 </script>
 
@@ -142,8 +156,16 @@ async function handleUpload(knowledgeBaseId: number, options: any) {
 }
 
 .kb-list {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0;
+}
+
+.kb-list-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -220px;
 }
 
 .work-toolbar {
@@ -230,6 +252,10 @@ async function handleUpload(knowledgeBaseId: number, options: any) {
 
   .work-toolbar {
     position: static;
+  }
+
+  .kb-list-empty {
+    margin-right: 0;
   }
 
   .kb-grid {

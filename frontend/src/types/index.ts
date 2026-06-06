@@ -68,6 +68,14 @@ export interface RetrievedChunk extends Citation {
   vector_id: string;
 }
 
+export interface ChatMetadataFilter {
+  document_ids?: number[] | null;
+  file_types?: string[] | null;
+  categories?: string[] | null;
+  created_after?: string | null;
+  created_before?: string | null;
+}
+
 export interface ChatSession {
   id: number;
   user_id: number;
@@ -96,7 +104,24 @@ export interface ChatAskResponse {
   answer: string;
   citations: Citation[];
   retrieved_chunks: RetrievedChunk[];
+  metrics?: ChatMetrics | null;
 }
+
+export interface ChatMetrics {
+  embedding_ms: number;
+  retrieval_ms: number;
+  generation_ms: number;
+  total_ms: number;
+}
+
+export interface ChatStreamDone extends ChatAskResponse {
+  type: 'done';
+}
+
+export type ChatStreamEvent =
+  | { type: 'token'; content: string }
+  | { type: 'error'; message: string }
+  | ChatStreamDone;
 
 export interface RuntimeSettings {
   app_name: string;

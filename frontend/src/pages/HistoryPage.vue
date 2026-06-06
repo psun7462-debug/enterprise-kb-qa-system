@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { message } from 'ant-design-vue';
+import message from 'ant-design-vue/es/message';
 import CitationList from '@/components/CitationList.vue';
 import { deleteChatSessionApi, getChatSessionApi, listChatSessionsApi } from '@/api/chat';
 import type { ChatSession, ChatSessionDetail } from '@/types';

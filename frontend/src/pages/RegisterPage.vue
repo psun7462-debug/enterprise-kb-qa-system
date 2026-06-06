@@ -49,7 +49,7 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { DatabaseOutlined, LockOutlined, SmileOutlined, UserOutlined } from '@ant-design/icons-vue';
-import { message } from 'ant-design-vue';
+import message from 'ant-design-vue/es/message';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();

@@ -11,7 +11,12 @@ def get_redis_client() -> Redis | None:
     if not settings.redis_url:
         return None
     try:
-        client = Redis.from_url(settings.redis_url, decode_responses=True)
+        client = Redis.from_url(
+            settings.redis_url,
+            decode_responses=True,
+            socket_connect_timeout=settings.redis_connect_timeout_seconds,
+            socket_timeout=settings.redis_connect_timeout_seconds,
+        )
         client.ping()
         return client
     except RedisError:
@@ -31,4 +36,3 @@ def is_token_blocked(jti: str) -> bool:
     if not client:
         return False
     return client.exists(f"jwt:blocklist:{jti}") == 1
-

@@ -1,24 +1,40 @@
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+backend/.venv/
 
+# Node / Vite
 node_modules/
+frontend/node_modules/
 dist/
+frontend/dist/
 *.local
 
+# Environment files
 .env
 backend/.env
 frontend/.env
+*.env.local
+
+# Runtime data
 backend/uploads/*
 !backend/uploads/.gitkeep
 backend/chroma_data/*
 !backend/chroma_data/.gitkeep
 backend/dev.db
+*.sqlite
+*.sqlite3
 
+# IDE / OS
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
-
+*.log

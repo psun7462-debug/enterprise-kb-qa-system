@@ -19,8 +19,10 @@ class Settings(BaseSettings):
 
     database_url: str = "mysql+pymysql://kb_user:kb_password@127.0.0.1:3306/enterprise_kb?charset=utf8mb4"
     redis_url: str = "redis://127.0.0.1:6379/0"
+    redis_connect_timeout_seconds: float = 0.2
 
     upload_dir: str = "uploads"
+    max_upload_size_mb: int = 20
     chroma_persist_dir: str = "chroma_data"
     chroma_collection: str = "enterprise_kb_chunks"
 
@@ -47,8 +49,25 @@ class Settings(BaseSettings):
     db_pool_timeout_seconds: int = 30
 
     rag_top_k: int = 5
+    rag_complex_top_k: int = 7
+    rag_flow_top_k: int = 8
     rag_chunk_size: int = 800
     rag_chunk_overlap: int = 120
+    rag_parent_chunk_size: int = 800
+    rag_child_chunk_size: int = 220
+    rag_chunk_overlap_ratio: float = 0.15
+    rag_min_candidate_k: int = 15
+    rag_max_candidate_k: int = 40
+    rag_bm25_pool_limit: int = 1000
+    rag_rrf_rank_constant: int = 60
+    rag_low_confidence_threshold: float = 0.16
+    rag_answer_mode: str = "auto"
+    rag_extractive_answer_enabled: bool = True
+    rag_force_llm_for_complex_questions: bool = True
+    rag_extractive_min_score: float = 0.65
+    rag_extractive_candidate_min_score: float = 0.32
+    rag_extractive_lexical_min_signal: float = 0.22
+    rag_extractive_max_chars: int = 1100
 
     @field_validator("backend_cors_origins", mode="before")
     @classmethod

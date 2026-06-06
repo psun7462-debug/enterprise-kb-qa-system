@@ -15,14 +15,32 @@ class RetrievedChunk(Citation):
     vector_id: str
 
 
+class ChatMetrics(BaseModel):
+    embedding_ms: float
+    retrieval_ms: float
+    generation_ms: float
+    total_ms: float
+    generation_mode: str | None = None
+    llm_used: bool | None = None
+
+
 class ChatSessionCreate(BaseModel):
     knowledge_base_id: int
     title: str | None = Field(default=None, max_length=120)
 
 
+class ChatMetadataFilter(BaseModel):
+    document_ids: list[int] | None = None
+    file_types: list[str] | None = None
+    categories: list[str] | None = None
+    created_after: datetime | None = None
+    created_before: datetime | None = None
+
+
 class ChatAskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     top_k: int | None = Field(default=None, ge=1, le=10)
+    metadata_filter: ChatMetadataFilter | None = None
 
 
 class ChatMessageRead(BaseModel):
@@ -57,3 +75,4 @@ class ChatAskResponse(BaseModel):
     answer: str
     citations: list[Citation]
     retrieved_chunks: list[RetrievedChunk]
+    metrics: ChatMetrics | None = None

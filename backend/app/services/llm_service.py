@@ -81,6 +81,39 @@ class LLMService:
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Chat API 未返回有效回答")
         return choices[0]["message"]["content"].strip()
 
+    def stream_chat(self, messages: list[dict[str, str]]):
+        payload = {"model": settings.chat_model, "messages": messages, "temperature": 0.2, "stream": True}
+        try:
+            with self.client.stream(
+                "POST",
+                f"{settings.effective_chat_base_url}/chat/completions",
+                json=payload,
+                headers=self._headers(settings.effective_chat_api_key, "Chat"),
+            ) as response:
+                response.raise_for_status()
+                for line in response.iter_lines():
+                    if not line:
+                        continue
+                    if line.startswith("data:"):
+                        line = line.removeprefix("data:").strip()
+                    if line == "[DONE]":
+                        break
+                    try:
+                        data: dict[str, Any] = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    choices = data.get("choices") or []
+                    if not choices:
+                        continue
+                    delta = choices[0].get("delta") or {}
+                    content = delta.get("content")
+                    if content:
+                        yield str(content)
+        except httpx.HTTPStatusError as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"Chat API 调用失败：{exc.response.text}") from exc
+        except httpx.HTTPError as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"Chat API 网络错误：{exc}") from exc
+
     def close(self) -> None:
         self.client.close()
 

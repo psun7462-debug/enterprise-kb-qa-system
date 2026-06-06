@@ -33,7 +33,7 @@ import {
   FolderOpenOutlined,
   MessageOutlined
 } from '@ant-design/icons-vue';
-import type { MenuProps } from 'ant-design-vue';
+import type { MenuProps } from 'ant-design-vue/es/menu';
 
 const route = useRoute();
 const router = useRouter();

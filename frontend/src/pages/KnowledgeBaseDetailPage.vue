@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import message from 'ant-design-vue/es/message';
 import { ArrowLeftOutlined, InboxOutlined, MessageOutlined } from '@ant-design/icons-vue';
 import { getKnowledgeBaseApi } from '@/api/knowledgeBases';
 import { deleteDocumentApi, listDocumentChunksApi, listDocumentsApi, uploadDocumentApi } from '@/api/documents';

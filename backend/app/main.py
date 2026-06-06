@@ -5,11 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.redis import get_redis_client
 from app.services.llm_service import llm_service
+from app.services.vector_store import vector_store_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    get_redis_client()
+    vector_store_service.warmup()
     yield
     llm_service.close()
 

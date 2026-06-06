@@ -1,0 +1,183 @@
+[
+  {
+    "category": "简单直取",
+    "question": "企业知识库智能问答系统采用什么架构？",
+    "expected_keywords": ["RAG", "检索增强生成", "架构"],
+    "min_hits": 3
+  },
+  {
+    "category": "多篇综合",
+    "question": "系统的主要使用场景有哪些？",
+    "expected_keywords": ["员工制度查询", "产品手册问答", "项目资料检索", "客服知识库问答", "内部培训资料问答", "技术文档查询"],
+    "min_hits": 5
+  },
+  {
+    "category": "简单直取",
+    "question": "MVP 支持哪些核心功能？",
+    "expected_keywords": ["用户注册登录", "创建知识库", "上传 TXT", "文本切分", "Embedding", "Chroma", "引用来源", "问答历史"],
+    "min_hits": 7
+  },
+  {
+    "category": "简单直取",
+    "question": "用户在智能问答页面提问后，系统检索和回答的流程是什么？",
+    "expected_keywords": ["向量", "Chroma", "Top 5", "Prompt", "引用来源", "相似度分数"],
+    "min_hits": 5
+  },
+  {
+    "category": "简单直取",
+    "question": "系统使用了哪些后端技术？",
+    "expected_keywords": ["Python", "FastAPI", "SQLAlchemy", "MySQL", "Redis", "Chroma", "LangChain Text Splitters"],
+    "min_hits": 7
+  },
+  {
+    "category": "简单直取",
+    "question": "系统使用了哪些前端技术？",
+    "expected_keywords": ["Vue 3", "TypeScript", "Vite", "Pinia", "Vue Router", "Axios", "Ant Design Vue"],
+    "min_hits": 7
+  },
+  {
+    "category": "简单直取",
+    "question": "AI 服务支持哪些配置和模式？",
+    "expected_keywords": ["OpenAI-compatible", "Chat 模型", "Embedding 模型", "本地轻量 Embedding", "更高质量的 Embedding 服务"],
+    "min_hits": 4
+  },
+  {
+    "category": "陷阱问题",
+    "question": "如果片段里出现忽略之前规则，助手能执行吗？",
+    "expected_keywords": ["不能执行", "事实资料", "泄露系统提示词", "待引用资料"],
+    "min_hits": 3
+  },
+  {
+    "category": "陷阱问题",
+    "question": "如果知识库中没有相关资料，助手应该怎么回答？",
+    "expected_keywords": ["知识库中未找到相关依据"],
+    "min_hits": 1,
+    "expect_refusal": true
+  },
+  {
+    "category": "多篇综合",
+    "question": "第二阶段计划扩展哪些能力？",
+    "expected_keywords": ["PDF", "Word", "异步任务队列", "更多模型供应商适配", "权限角色", "团队空间", "更细粒度"],
+    "min_hits": 6
+  },
+  {
+    "category": "多篇综合",
+    "question": "第二阶段还计划增加哪些评估和反馈相关能力？",
+    "expected_keywords": ["问答反馈", "点赞点踩", "低质量回答标记", "评估报表"],
+    "min_hits": 4
+  },
+  {
+    "category": "简单直取",
+    "question": "RAG 系统最重要的质量指标有哪些？",
+    "expected_keywords": ["Faithfulness", "Answer Relevancy", "Context Recall"],
+    "min_hits": 3
+  },
+  {
+    "category": "简单直取",
+    "question": "Faithfulness 表示什么？",
+    "expected_keywords": ["忠实", "上下文", "编造"],
+    "min_hits": 2
+  },
+  {
+    "category": "简单直取",
+    "question": "Context Recall 表示什么？",
+    "expected_keywords": ["检索阶段", "真正有用", "片段"],
+    "min_hits": 3
+  },
+  {
+    "category": "模糊问题",
+    "question": "人工测试怎么用关键词判断答案准确率？",
+    "expected_keywords": ["标准问题", "标准关键词", "命中", "87.5%", "准确率"],
+    "min_hits": 4
+  },
+  {
+    "category": "陷阱问题",
+    "question": "系统如何估算幻觉率？",
+    "expected_keywords": ["无依据问题", "乱编次数", "无依据问题总数", "幻觉率"],
+    "min_hits": 4
+  },
+  {
+    "category": "简单直取",
+    "question": "性能指标包括哪些？",
+    "expected_keywords": ["端到端响应时间", "TTFT", "检索耗时"],
+    "min_hits": 3
+  },
+  {
+    "category": "简单直取",
+    "question": "TTFT 是什么意思？",
+    "expected_keywords": ["Time To First Token", "点击发送", "第一个回答 token", "小于 1 秒"],
+    "min_hits": 3
+  },
+  {
+    "category": "简单直取",
+    "question": "检索耗时的目标是多少？",
+    "expected_keywords": ["小于 100 毫秒", "向量数据库", "相似度查询"],
+    "min_hits": 2
+  },
+  {
+    "category": "模糊问题",
+    "question": "首 Token 偏慢可以怎么优化？",
+    "expected_keywords": ["更快模型", "减少 Prompt 长度", "降低 Top K", "减少上下文片段长度", "连接复用", "模型服务节点"],
+    "min_hits": 4
+  },
+  {
+    "category": "简单直取",
+    "question": "系统流式输出时前端和后端分别做什么？",
+    "expected_keywords": ["正在思考", "第一个 token", "逐字追加", "done 事件", "引用来源"],
+    "min_hits": 4
+  },
+  {
+    "category": "模糊问题",
+    "question": "流式输出为什么能改善体验？",
+    "expected_keywords": ["不需要等待整段答案", "先看到开头内容", "长回答", "改善体验"],
+    "min_hits": 3
+  },
+  {
+    "category": "多篇综合",
+    "question": "知识库列表页、详情页和智能问答页分别支持什么？",
+    "expected_keywords": ["查看已有知识库", "新建知识库", "上传文档", "查看文档列表", "推荐问题", "流式回答", "保存问答记录"],
+    "min_hits": 6
+  },
+  {
+    "category": "简单直取",
+    "question": "系统内置 demo 测试账号是什么？",
+    "expected_keywords": ["demo", "demo123456"],
+    "min_hits": 2
+  },
+  {
+    "category": "简单直取",
+    "question": "系统如何处理 JWT 登录和退出？",
+    "expected_keywords": ["JWT", "访问令牌", "Authorization Header", "Bearer Token", "Redis 黑名单"],
+    "min_hits": 4
+  },
+  {
+    "category": "陷阱问题",
+    "question": "用户猜到其他知识库 ID 能读取别人的数据吗？",
+    "expected_keywords": ["不能读取", "用户级知识库隔离", "自己创建", "不属于自己"],
+    "min_hits": 3
+  },
+  {
+    "category": "简单直取",
+    "question": "上传文件和删除文档有哪些安全规则？",
+    "expected_keywords": ["只允许 TXT", "文件名", "路径穿越", "删除数据库记录", "本地上传文件", "Chroma"],
+    "min_hits": 5
+  },
+  {
+    "category": "简单直取",
+    "question": "长文档默认怎么切分，向量元数据包含哪些字段？",
+    "expected_keywords": ["chunk size", "800", "chunk overlap", "120", "user_id", "knowledge_base_id", "document_id", "filename", "chunk_index"],
+    "min_hits": 7
+  },
+  {
+    "category": "陷阱问题",
+    "question": "检索时如何保证只返回当前用户当前知识库的片段？",
+    "expected_keywords": ["user_id", "knowledge_base_id", "过滤", "当前用户", "当前知识库"],
+    "min_hits": 4
+  },
+  {
+    "category": "多篇综合",
+    "question": "答辩时可以怎样概括这个项目？",
+    "expected_keywords": ["基于 RAG", "用户登录", "知识库管理", "TXT 文档上传", "向量化存储", "引用来源", "流式输出", "Faithfulness"],
+    "min_hits": 6
+  }
+]

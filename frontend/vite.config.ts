@@ -21,10 +21,20 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          vue: ['vue', 'vue-router', 'pinia'],
-          antd: ['ant-design-vue'],
-          icons: ['@ant-design/icons-vue']
+        manualChunks(id) {
+          if (!id.includes('node_modules')) {
+            return undefined;
+          }
+          if (id.includes('ant-design-vue') || id.includes('@ant-design')) {
+            return 'antd';
+          }
+          if (id.includes('/vue/') || id.includes('vue-router') || id.includes('pinia')) {
+            return 'vue';
+          }
+          if (id.includes('axios')) {
+            return 'http';
+          }
+          return 'vendor';
         }
       }
     }
